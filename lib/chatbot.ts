@@ -615,21 +615,73 @@ export function getLocalReply(question: string): LocalReply | null {
   return null;
 }
 
+/**
+ * Mengambil fakta baku dari dokumen hasil retrieval yang paling relevan.
+ * Fakta ini selalu ditambahkan di akhir jawaban AI agar jawaban tetap
+ * berada di koridor informasi resmi walaupun pertanyaan pengguna melebar.
+ */
+export function buildCanonicalAnswer(hits: KnowledgeHit[]): LocalReply | null {
+  if (hits.length === 0) return null;
+
+  const topScore = hits[0].score;
+  const selected = hits
+    .filter((hit) => hit.score >= topScore * 0.75)
+    .slice(0, 2);
+
+  // Gabungkan per kalimat lalu buang kalimat yang isinya sudah tercakup,
+  // supaya dua dokumen yang mirip tidak menghasilkan fakta berulang.
+  const sentences: string[] = [];
+  const seen = new Set<string>();
+  for (const hit of selected) {
+    for (const raw of hit.text.split(/(?<=[.!?])\s+/)) {
+      const sentence = raw.trim();
+      if (!sentence) continue;
+      const key = sentence.toLowerCase();
+      if (seen.has(key)) continue;
+      if (
+        sentences.some(
+          (existing) =>
+            existing.toLowerCase().includes(key) ||
+            key.includes(existing.toLowerCase())
+        )
+      ) {
+        continue;
+      }
+      seen.add(key);
+      sentences.push(sentence);
+    }
+  }
+  if (sentences.length === 0) return null;
+
+  // Batasi panjang blok fakta agar jawaban tidak terasa bertele-tele.
+  const limited = sentences.slice(0, 4);
+
+  return {
+    text: limited.join(" "),
+    sources: [...new Set(selected.map((hit) => hit.source))]
+  };
+}
+
+/** Label pembuka untuk blok fakta baku yang ditambahkan setelah jawaban AI. */
+export const CANONICAL_LABEL = "Informasi resmi:";
+
+/** Blok fakta baku siap tempel, dipakai route API dan fallback lokal. */
+export function formatCanonicalTail(hits: KnowledgeHit[]): string {
+  const canonical = buildCanonicalAnswer(hits);
+  if (!canonical) return "";
+  return `\n\n${CANONICAL_LABEL}\n${canonical.text}`;
+}
+
 export function composeFlexibleReply(
   question: string,
   hits: KnowledgeHit[]
 ): LocalReply {
-  if (hits.length > 0) {
-    const topScore = hits[0].score;
-    const selected = hits
-      .filter((hit) => hit.score >= topScore * 0.6)
-      .slice(0, 2);
-    const sources = [...new Set(selected.map((hit) => hit.source))];
-    const facts = selected.map((hit) => hit.text).join(" ");
+  const canonical = buildCanonicalAnswer(hits);
+  if (canonical) {
     return {
-      text: `Berdasarkan informasi yang tersedia: ${facts} Jika perlu detail tambahan atau memastikan ketersediaan, silakan hubungi kami melalui WhatsApp.`,
+      text: `Berdasarkan informasi yang tersedia:\n${canonical.text}\n\nJika perlu detail tambahan atau memastikan ketersediaan, silakan hubungi kami melalui WhatsApp.`,
       links: linkToWhatsapp() ? [linkToWhatsapp()!] : undefined,
-      sources
+      sources: canonical.sources
     };
   }
 

@@ -6,9 +6,17 @@ import { LineIcon } from "@/components/Icons";
 import data from "@/data/site.json";
 
 export const metadata: Metadata = {
-  title: "Chatbot AI | Apam Gula Hangus",
+  title: "Chatbot AI",
   description:
-    "Tanya Pampam tentang menu, jam buka, kontak, dan lokasi Apam Gula Hangus."
+    "Tanya Pampam tentang menu, jam buka, kontak, dan lokasi Apam Gula Hangus.",
+  alternates: {
+    canonical: "/chatbot"
+  },
+  // Halaman utilitas: jangan diindeks agar tidak bersaing dengan beranda.
+  robots: {
+    index: false,
+    follow: true
+  }
 };
 
 export default function ChatbotPage() {

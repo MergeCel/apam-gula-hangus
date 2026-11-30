@@ -1,3 +1,4 @@
+import { Metadata } from "next";
 import Image from "next/image";
 import type { CSSProperties } from "react";
 import { FaWhatsapp } from "react-icons/fa";
@@ -8,8 +9,41 @@ import HeroTransition from "@/components/HeroTransition";
 import MenuCarousel from "@/components/MenuCarousel";
 import SiteFooter from "@/components/SiteFooter";
 import TestimonialCarousel from "@/components/TestimonialCarousel";
+import { MENU_ITEMS, SITE_URL } from "@/lib/seo";
 
 const GALLERY_ROTATIONS = [-4.52, -0.89, -2.97, -0.89];
+
+export const metadata: Metadata = {
+  alternates: {
+    canonical: "/"
+  }
+};
+
+/**
+ * Daftar menu sebagai structured data supaya Google dan mesin pencari AI bisa
+ * membaca varian, harga, dan foto tanpa harus merender halaman.
+ */
+const menuJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Menu Apam Gula Hangus",
+  itemListElement: MENU_ITEMS.map((item, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    item: {
+      "@type": "Product",
+      name: item.name,
+      image: `${SITE_URL}${item.image}`,
+      description: `${item.name} berisi ${item.quantity}.`,
+      offers: {
+        "@type": "Offer",
+        price: item.price.replace(/[^0-9]/g, ""),
+        priceCurrency: "IDR",
+        availability: "https://schema.org/InStock"
+      }
+    }
+  }))
+};
 
 function RichText({ text }: { text: string }) {
   return (
@@ -35,7 +69,7 @@ export default function Home() {
           <Image
             className="hero-bg"
             src={data.hero.image}
-            alt=""
+            alt="Apam gula hangus dengan topping keju melimpah tersusun rapi di dalam kotak kardus"
             fill
             priority
             sizes="100vw"
@@ -86,7 +120,11 @@ export default function Home() {
             fill
             sizes="100vw"
           />
-          <h2>{data.unique.title}</h2>
+          <h2>
+            {data.unique.title.split(" ").map((word) => (
+              <span key={word}>{word}</span>
+            ))}
+          </h2>
           <div className="unique-grid">
             <span className="unique-band" aria-hidden="true" />
             {data.unique.items.map((item) => (
@@ -165,18 +203,18 @@ export default function Home() {
           <div className="gallery-heading">
             <Image
               className="gallery-doodle gallery-doodle-left"
-              src="/images/Group 30.svg"
+              src="/images/doodle-bread.webp"
               alt=""
-              width={69}
-              height={76}
+              width={246}
+              height={315}
             />
             <h2>{data.gallery.title}</h2>
             <Image
               className="gallery-doodle gallery-doodle-right"
-              src="/images/Group 30.svg"
+              src="/images/doodle-bread.webp"
               alt=""
-              width={69}
-              height={76}
+              width={246}
+              height={315}
             />
           </div>
 
@@ -210,10 +248,10 @@ export default function Home() {
           <div className="testimonial-heading">
             <Image
               className="doodle doodle-left"
-              src="/images/Group 38.svg"
+              src="/images/doodle-apam.webp"
               alt=""
-              width={69}
-              height={76}
+              width={246}
+              height={278}
             />
             <h2>
               <span className="testimonial-title-full">
@@ -225,23 +263,31 @@ export default function Home() {
             </h2>
             <Image
               className="doodle doodle-right"
-              src="/images/Group 38.svg"
+              src="/images/doodle-apam.webp"
               alt=""
-              width={69}
-              height={76}
+              width={246}
+              height={278}
             />
           </div>
 
           <TestimonialCarousel testimonials={data.testimonials.items} />
           <Image
             className="doodle doodle-mobile-left"
-            src="/images/Group 38.svg"
+            src="/images/doodle-apam.webp"
             alt=""
-            width={69}
-            height={76}
+            width={246}
+            height={278}
           />
         </section>
       </main>
+
+      <script
+        type="application/ld+json"
+        // `<` di-escape supaya JSON tidak bisa menutup tag script (XSS).
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(menuJsonLd).replace(/</g, "\\u003c")
+        }}
+      />
 
       <a className="chatbot-fab" href="/chatbot" aria-label="Buka Chatbot Pampam">
         <Image src="/images/new-pampam-coklat.png" alt="" width={120} height={120} />

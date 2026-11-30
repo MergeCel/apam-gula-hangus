@@ -2,9 +2,19 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  compress: true,
   images: {
+    // SVG dipakai untuk doodle dekoratif. Batasi juga CSP-nya agar aman.
     dangerouslyAllowSVG: true,
-    minimumCacheTTL: 31536000
+    contentDispositionType: "attachment",
+    contentSecurityPolicy:
+      "default-src 'self'; script-src 'none'; sandbox;",
+    // Vercel/Cloudflare menyimpan hasil optimasi selama setahun.
+    minimumCacheTTL: 31536000,
+    // Batasi varian ukuran agar kuota transformasi gambar tidak membengkak.
+    deviceSizes: [420, 640, 828, 1080, 1200, 1920],
+    imageSizes: [64, 96, 128, 192, 256, 320, 384]
   },
   async headers() {
     return [

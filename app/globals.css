@@ -324,6 +324,14 @@ section[id] {
   text-shadow: 0 4px 20px rgba(30, 14, 4, 0.25);
 }
 
+.unique h2 span {
+  display: inline;
+}
+
+.unique h2 span:not(:last-child)::after {
+  content: " ";
+}
+
 .unique-band {
   position: absolute;
   z-index: 0;
@@ -340,11 +348,12 @@ section[id] {
   position: relative;
   z-index: 3;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 360px));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   justify-content: center;
   align-items: start;
-  gap: clamp(24px, 5vw, 80px);
-  width: min(1240px, calc(100% - 64px));
+  /* Jarak antar kartu diperlebar supaya terpisah jelas seperti tampilan mobile. */
+  gap: clamp(40px, 7vw, 110px);
+  width: min(1240px, calc(100% - 72px));
   margin: 0 auto;
 }
 
@@ -441,21 +450,33 @@ section[id] {
 .menu-inner {
   position: relative;
   width: min(var(--container), calc(100% - 96px));
-  aspect-ratio: 1329 / 700;
   margin: 0 auto;
-  background: var(--cream) url("/images/menu-bg.webp") center / 100% 100%
-    no-repeat;
+  /* Tanpa panel artwork bersama: tiap kartu membawa latarnya sendiri sehingga
+     celah antar kartu menampilkan latar halaman. */
+  aspect-ratio: 1329 / 700;
+  background: none;
+}
+
+/* Celah pemisah antara blok kartu dan banner, seperti band putih pada
+   References/menu-bg-icon.png (y539-566). */
+.menu-inner::after {
+  content: "";
+  position: absolute;
+  inset: 77% 0 19% 0;
+  background: #fff;
 }
 
 .product-grid {
   position: absolute;
-  top: 3%;
-  right: 1.73%;
-  left: 1.58%;
+  top: 0;
+  right: 0;
+  left: 0;
   display: grid;
-  grid-template-columns: 404fr 423fr 403fr;
-  gap: 27px;
-  height: 68.57%;
+  /* Tiap kartu berdiri sendiri dengan latar krem ber-arcs masing-masing,
+     dipisahkan celah yang menampilkan latar halaman. */
+  grid-template-columns: 424fr 425fr 425fr;
+  gap: 2.05%;
+  height: 77%;
 }
 
 .menu-mobile {
@@ -473,24 +494,37 @@ section[id] {
   height: 100%;
   overflow: hidden;
   padding: 0;
-  background: transparent;
+  /* Tiap kartu punya latar krem ber-arcs sendiri (bukan satu panel bersama),
+     jadi terlihat sebagai kotak terpisah dengan celah antar kartu. */
+  background-color: var(--cream);
+  background-image: url("/images/menu-bg.webp");
+  background-repeat: no-repeat;
+}
+
+.product-card:nth-child(1) {
+  background-size: 313.4% auto;
+  background-position: 0 0;
+}
+
+.product-card:nth-child(2) {
+  background-size: 312.7% auto;
+  background-position: 50.06% 0;
+}
+
+.product-card:nth-child(3) {
+  background-size: 312.7% auto;
+  background-position: 100% 0;
 }
 
 .product-image {
-  position: relative;
-  flex: 0 0 68.75%;
+  position: absolute;
+  /* Foto diberi margin krem di dalam kartu sehingga arc mengelilinginya. */
+  top: 3.9%;
+  right: 4.95%;
+  left: 4.95%;
+  height: 71.06%;
   overflow: hidden;
   background: #e9d2a9;
-}
-
-.product-image::after,
-.menu-mobile-image::after {
-  position: absolute;
-  z-index: 2;
-  inset: 0;
-  content: "";
-  border: 1px solid rgba(74, 40, 16, 0.42);
-  pointer-events: none;
 }
 
 .product-image img {
@@ -498,23 +532,19 @@ section[id] {
 }
 
 .product-info {
-  position: relative;
+  position: absolute;
+  /* Area teks di bawah foto, sejajar dengan tepi foto di dalam kartu. */
+  top: 74.95%;
+  right: 4.95%;
+  bottom: 0;
+  left: 4.95%;
   display: grid;
-  flex: 1;
   grid-template-columns: 1fr auto;
   grid-template-rows: auto auto;
-  align-content: start;
+  align-content: space-between;
   align-items: end;
   column-gap: 12px;
-  row-gap: 10px;
-  padding: clamp(14px, 2.1vw, 30px) clamp(14px, 1.5vw, 22px)
-    clamp(12px, 1.6vw, 18px);
-}
-
-@media (min-width: 1300px) {
-  .product-info {
-    padding-top: 56px;
-  }
+  padding: clamp(10px, 2.2vw, 30px) 0 clamp(8px, 1.5vw, 20px);
 }
 
 .product-info h3 {
@@ -522,7 +552,7 @@ section[id] {
   grid-row: 1;
   align-self: end;
   margin: 0;
-  font-size: clamp(24px, 2.6vw, 34px);
+  font-size: clamp(22px, 2.27vw, 32px);
   font-weight: 700;
   line-height: 1;
 }
@@ -532,7 +562,7 @@ section[id] {
   grid-row: 1;
   align-self: end;
   justify-self: end;
-  font-size: clamp(22px, 2.2vw, 30px);
+  font-size: clamp(20px, 2.1vw, 30px);
   font-weight: 500;
   line-height: 1;
 }
@@ -541,7 +571,7 @@ section[id] {
   grid-column: 2;
   grid-row: 2;
   justify-self: end;
-  padding: 7px 18px;
+  padding: 7px 12px;
   border: 1.5px solid rgba(74, 40, 16, 0.8);
   border-radius: 999px;
   font-size: clamp(11px, 1vw, 14px);
@@ -551,24 +581,27 @@ section[id] {
 
 .order-banner {
   position: absolute;
-  top: 79.29%;
-  right: 1.73%;
-  left: 1.58%;
+  top: 81%;
+  right: 0;
+  left: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  height: 16.14%;
+  height: 19%;
   margin-top: 0;
   overflow: hidden;
-  padding: 0 clamp(24px, 3.2vw, 42px);
-  background: transparent;
+  padding: 0 clamp(16px, 2vw, 26px);
+  /* Panel banner menempel penuh selebar panel dan memakai potongan bawah
+     artwork yang sama, seperti pada referensi. */
+  background: var(--cream) url("/images/menu-bg.webp") center bottom / 100% auto
+    no-repeat;
 }
 
 .order-banner p {
   position: relative;
   margin: 0;
-  font-size: clamp(20px, 2.1vw, 30px);
+  font-size: clamp(20px, 2.55vw, 36px);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -578,12 +611,12 @@ section[id] {
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 18px 34px;
+  padding: 16px 26px;
   color: #fff;
   background: var(--espresso);
   border-radius: 999px;
   box-shadow: 0 6px 16px rgba(74, 40, 16, 0.18);
-  font-size: 17px;
+  font-size: clamp(13px, 1.3vw, 17px);
   font-weight: 500;
   white-space: nowrap;
   transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
@@ -750,11 +783,13 @@ section[id] {
 }
 
 .doodle-left {
-  transform: rotate(-6deg);
+  transform: rotate(-6deg) translateX(62px);
 }
 
 .doodle-right {
-  transform: scaleX(-1) rotate(-4deg);
+  /* scaleX(-1) membalik arah sumbu X, jadi translateX negatif membuat
+     doodle bergeser ke kanan di layar. */
+  transform: scaleX(-1) rotate(-4deg) translateX(-62px);
 }
 
 .doodle-mobile-left {
@@ -765,7 +800,9 @@ section[id] {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: min(var(--container), calc(100% - 96px));
+  /* Lebih lebar dari container biasa supaya kartu testimoni di desktop
+     terlihat lebih besar seperti referensi. */
+  width: min(1440px, calc(100% - 40px));
   margin: 64px auto 0;
 }
 
@@ -773,8 +810,8 @@ section[id] {
   display: grid;
   flex: none;
   place-items: center;
-  width: 54px;
-  height: 54px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   color: var(--tan);
   background: none;
@@ -895,7 +932,7 @@ section[id] {
   color: #fff;
   background: var(--espresso);
   font-size: 32px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1;
   clip-path: polygon(
     50% 0%,
@@ -1255,7 +1292,8 @@ footer::before {
 
   .unique {
     min-height: 0;
-    padding: 36px 0 64px;
+    /* Mengikuti Keunikan-kami-ref.png: judul diberi ruang atas yang lega. */
+    padding: 60px 0 64px;
   }
 
   .unique-bg {
@@ -1263,16 +1301,26 @@ footer::before {
   }
 
   .unique h2 {
-    max-width: calc(100% - 32px);
-    margin: 0 auto 30px;
-    font-size: clamp(46px, 15vw, 76px);
-    line-height: 0.95;
+    max-width: calc(100% - 24px);
+    margin: 0 auto 40px;
+    /* Mengikuti Keunikan-kami-ref.png: judul dua baris besar. */
+    font-size: clamp(56px, 17.8vw, 96px);
+    line-height: 1.02;
+  }
+
+  .unique h2 span {
+    display: block;
+  }
+
+  .unique h2 span:not(:last-child)::after {
+    content: "";
   }
 
   .unique-grid {
     grid-template-columns: 1fr;
     gap: 0;
-    width: min(212px, calc(100% - 96px));
+    /* Kartu dibuat lebih besar lagi di mobile, hampir selebar layar. */
+    width: min(clamp(300px, 92vw, 520px), calc(100% - 16px));
   }
 
   .unique-card {
@@ -1334,6 +1382,15 @@ footer::before {
     aspect-ratio: auto;
     padding: 0 20px 20px;
     background: none;
+  }
+
+  /* Di mobile/tablet tidak ada panel artwork di belakang carousel. */
+  .menu-inner::before {
+    content: none;
+  }
+
+  .menu-inner::after {
+    content: none;
   }
 
   .product-grid {
@@ -1796,7 +1853,7 @@ footer::before {
   }
 
   .unique h2 {
-    font-size: clamp(46px, 15vw, 76px);
+    font-size: clamp(56px, 17.8vw, 96px);
   }
 
   .menu > h2 {
@@ -1883,7 +1940,7 @@ footer::before {
   color: var(--espresso);
   font-family: var(--font-poppins), Poppins, sans-serif;
   font-size: clamp(32px, 4vw, 46px);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.1;
 }
