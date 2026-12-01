@@ -16,7 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
       images: [
         `${SITE_URL}${OG_IMAGE.url}`,
-        `${SITE_URL}/images/menu-original.jpg`,
+        `${SITE_URL}/images/menu-original.webp`,
         `${SITE_URL}/images/menu-coklat.webp`,
         `${SITE_URL}/images/menu-keju.webp`
       ]

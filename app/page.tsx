@@ -67,9 +67,17 @@ export default function Home() {
       <main>
         <section className="hero" id="beranda">
           <Image
-            className="hero-bg"
+            className="hero-bg hero-bg-desktop"
             src={data.hero.image}
             alt="Apam gula hangus dengan topping keju melimpah tersusun rapi di dalam kotak kardus"
+            fill
+            priority
+            sizes="100vw"
+          />
+          <Image
+            className="hero-bg hero-bg-mobile"
+            src="/images/galeri2.webp"
+            alt="Apam gula hangus baru matang dengan taburan gula"
             fill
             priority
             sizes="100vw"

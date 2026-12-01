@@ -143,6 +143,21 @@ section[id] {
   object-fit: cover;
 }
 
+/* Hero desktop memakai hero-bg.webp, mobile memakai galeri2.webp. */
+.hero-bg-mobile {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .hero-bg-desktop {
+    display: none;
+  }
+
+  .hero-bg-mobile {
+    display: block;
+  }
+}
+
 .hero::after {
   position: absolute;
   z-index: 1;

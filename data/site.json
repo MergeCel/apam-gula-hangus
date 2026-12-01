@@ -14,7 +14,7 @@
   "hero": {
     "title": "Apam Gula Hangus",
     "description": "Kue tradisional terinspirasi dari cita rasa Brunei, dengan tekstur lembut, manis yang pas, dan aroma karamel yang khas.",
-    "image": "/images/hero-section-bg.webp",
+    "image": "/images/hero-bg.webp",
     "transitions": [
       "/images/Hero_Section transition 1.webp",
       "/images/Hero_Section transition 2.webp",
@@ -65,7 +65,7 @@
         "name": "Original",
         "price": "Rp15.000",
         "quantity": "10 butir/kotak",
-        "image": "/images/menu-original.jpg"
+        "image": "/images/menu-original.webp"
       },
       {
         "name": "Cokelat",
@@ -89,10 +89,10 @@
   "gallery": {
     "title": "Galeri",
     "items": [
-      { "caption": "Detail Serat & Tekstur Lembut", "image": "/images/hero-section-bg.webp" },
-      { "caption": "Apam Gula Hangus Baru Matang", "image": "/images/hero-section-bg.webp" },
-      { "caption": "Pesanan Acara & Kumpul Keluarga", "image": "/images/hero-section-bg.webp" },
-      { "caption": "Teman Minum Teh Sore", "image": "/images/hero-section-bg.webp" }
+      { "caption": "Detail Serat & Tekstur Lembut", "image": "/images/galeri1.webp" },
+      { "caption": "Apam Gula Hangus Baru Matang", "image": "/images/galeri2.webp" },
+      { "caption": "Pesanan Acara & Kumpul Keluarga", "image": "/images/galeri3.webp" },
+      { "caption": "Teman Minum Teh Sore", "image": "/images/galeri4.webp" }
     ]
   },
   "testimonials": {
