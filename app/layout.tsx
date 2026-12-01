@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Caveat, Poppins } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import {
   ADDRESS,
@@ -239,6 +240,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang={SITE_LANGUAGE}>
       <body className={`${poppins.variable} ${caveat.variable}`}>
         {children}
+        <Analytics />
         <script
           type="application/ld+json"
           // `<` di-escape supaya JSON tidak bisa menutup tag script (XSS).
