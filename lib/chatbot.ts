@@ -513,8 +513,20 @@ function linkToWhatsapp(label = "Buka WhatsApp"): ChatLink | undefined {
   return whatsapp ? { label, href: whatsapp.href } : undefined;
 }
 
+/**
+ * Ambang skor retrieval untuk aturan lokal yang sifatnya umum (daftar menu,
+ * harga, dan pemesanan). Pertanyaan dengan skor rendah tidak dijawab lokal
+ * supaya tidak "menebak" topik; pertanyaan itu diteruskan ke Gemini.
+ * Skor 0 berarti tidak ada konteks sama sekali, jadi alur lama tetap dipakai.
+ */
+export const LOCAL_REPLY_MIN_SCORE = 0.55;
+
 export function getLocalReply(question: string): LocalReply | null {
   const value = normalize(question);
+
+  const hits = retrieveKnowledge(question);
+  const topScore = hits.length > 0 ? hits[0].score : 0;
+  const canAnswerGeneral = topScore === 0 || topScore >= LOCAL_REPLY_MIN_SCORE;
 
   if (/(jam|buka|tutup|operasional)/.test(value)) {
     return {
@@ -555,6 +567,7 @@ export function getLocalReply(question: string): LocalReply | null {
   });
 
   if (
+    canAnswerGeneral &&
     mentionedProduct &&
     /(harga|berapa|isi|butir|kotak|ukuran|varian|rasa)/.test(value)
   ) {
@@ -565,7 +578,10 @@ export function getLocalReply(question: string): LocalReply | null {
     };
   }
 
-  if (/(menu|harga|varian|rasa|original|cokelat|coklat|keju|isi|butir)/.test(value)) {
+  if (
+    canAnswerGeneral &&
+    /(menu|harga|varian|rasa|original|cokelat|coklat|keju|isi|butir)/.test(value)
+  ) {
     return {
       text: `Menu yang tersedia saat ini:\n${menuList}\n\nHarga tersebut berlaku per kotak. Pemesanan dapat dilakukan melalui WhatsApp.`,
       links: MENU_LINKS,
@@ -601,6 +617,7 @@ export function getLocalReply(question: string): LocalReply | null {
   }
 
   if (
+    canAnswerGeneral &&
     /(pesan|order|beli|pemesanan|preorder|pre order|hampers|parsel|acara|arisan|grosir|reseller)/.test(
       value
     )
