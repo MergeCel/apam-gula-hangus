@@ -6,7 +6,7 @@ import data from "@/data/site.json";
  * Set `NEXT_PUBLIC_SITE_URL` di Vercel (mis. https://apamgulahangus.com) agar
  * canonical, sitemap, robots, dan structured data memakai domain produksi.
  */
-const FALLBACK_SITE_URL = "https://apam-gula-hangus.vercel.app";
+const FALLBACK_SITE_URL = "https://apamgulahangus.vercel.app";
 
 function resolveSiteUrl() {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim();
