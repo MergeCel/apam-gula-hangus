@@ -143,38 +143,50 @@ const businessJsonLd = {
     },
     deliveryMethod: ["http://purl.org/goodrelations/v1#DeliveryModePickUp"]
   },
-  makesOffer: [
-    {
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Product",
+  hasMenu: {
+    "@type": "Menu",
+    "@id": `${SITE_URL}/#menu`,
+    name: "Menu Apam Gula Hangus",
+    inLanguage: SITE_LANGUAGE,
+    hasMenuItem: [
+      {
+        "@type": "MenuItem",
         name: "Apam Gula Hangus Original",
-        description: "Apam gula hangus varian original, 10 butir per kotak."
+        description: "Apam gula hangus varian original, 10 butir per kotak.",
+        offers: {
+          "@type": "Offer",
+          price: "15000",
+          priceCurrency: "IDR",
+          availability: "https://schema.org/InStock",
+          url: SITE_URL
+        }
       },
-      price: "15000",
-      priceCurrency: "IDR"
-    },
-    {
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Product",
+      {
+        "@type": "MenuItem",
         name: "Apam Gula Hangus Cokelat",
-        description: "Apam gula hangus varian cokelat, 7 butir per kotak."
+        description: "Apam gula hangus varian cokelat, 7 butir per kotak.",
+        offers: {
+          "@type": "Offer",
+          price: "15000",
+          priceCurrency: "IDR",
+          availability: "https://schema.org/InStock",
+          url: SITE_URL
+        }
       },
-      price: "15000",
-      priceCurrency: "IDR"
-    },
-    {
-      "@type": "Offer",
-      itemOffered: {
-        "@type": "Product",
+      {
+        "@type": "MenuItem",
         name: "Apam Gula Hangus Keju",
-        description: "Apam gula hangus varian keju, 7 butir per kotak."
-      },
-      price: "15000",
-      priceCurrency: "IDR"
-    }
-  ]
+        description: "Apam gula hangus varian keju, 7 butir per kotak.",
+        offers: {
+          "@type": "Offer",
+          price: "15000",
+          priceCurrency: "IDR",
+          availability: "https://schema.org/InStock",
+          url: SITE_URL
+        }
+      }
+    ]
+  }
 };
 
 const websiteJsonLd = {
