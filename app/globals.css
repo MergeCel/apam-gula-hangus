@@ -139,25 +139,14 @@ section[id] {
 }
 
 .hero-bg {
+  position: absolute;
   z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   /* Hero dipergelap sedikit supaya teks putih lebih kontras. */
   filter: brightness(0.75);
-}
-
-/* Hero desktop memakai hero-bg.webp, mobile memakai galeri2.webp. */
-.hero-bg-mobile {
-  display: none;
-}
-
-@media (max-width: 900px) {
-  .hero-bg-desktop {
-    display: none;
-  }
-
-  .hero-bg-mobile {
-    display: block;
-  }
 }
 
 .hero::after {

@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
   images: {
+    // AVIF dipakai lebih dulu (30-50% lebih kecil dari WebP), fallback WebP.
+    formats: ["image/avif", "image/webp"],
     // SVG dipakai untuk doodle dekoratif. Batasi juga CSP-nya agar aman.
     dangerouslyAllowSVG: true,
     contentDispositionType: "attachment",

@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import Image from "next/image";
+import Image, { getImageProps } from "next/image";
 import type { CSSProperties } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import data from "@/data/site.json";
@@ -60,28 +60,58 @@ function RichText({ text }: { text: string }) {
 }
 
 export default function Home() {
+  // Art direction: hanya satu foto hero yang diunduh per breakpoint,
+  // supaya mobile tidak ikut mengunduh foto desktop (dan sebaliknya).
+  const heroDesktop = getImageProps({
+    src: data.hero.image,
+    alt: "Apam gula hangus dengan topping keju melimpah tersusun rapi di dalam kotak kardus",
+    width: 1600,
+    height: 900,
+    sizes: "100vw",
+    quality: 70
+  });
+  const heroMobile = getImageProps({
+    src: "/images/galeri2.webp",
+    alt: "Apam gula hangus baru matang dengan taburan gula",
+    width: 944,
+    height: 1665,
+    sizes: "100vw",
+    quality: 70
+  });
+
   return (
     <>
       <Header navigation={data.navigation} logo={data.brand.logo} />
 
       <main>
         <section className="hero" id="beranda">
-          <Image
-            className="hero-bg hero-bg-desktop"
-            src={data.hero.image}
-            alt="Apam gula hangus dengan topping keju melimpah tersusun rapi di dalam kotak kardus"
-            fill
-            priority
-            sizes="100vw"
+          <link
+            rel="preload"
+            as="image"
+            media="(max-width: 900px)"
+            imageSrcSet={heroMobile.props.srcSet}
+            imageSizes={heroMobile.props.sizes}
           />
-          <Image
-            className="hero-bg hero-bg-mobile"
-            src="/images/galeri2.webp"
-            alt="Apam gula hangus baru matang dengan taburan gula"
-            fill
-            priority
-            sizes="100vw"
+          <link
+            rel="preload"
+            as="image"
+            media="(min-width: 901px)"
+            imageSrcSet={heroDesktop.props.srcSet}
+            imageSizes={heroDesktop.props.sizes}
           />
+          <picture>
+            <source
+              media="(max-width: 900px)"
+              srcSet={heroMobile.props.srcSet}
+              sizes={heroMobile.props.sizes}
+            />
+            <img
+              {...heroDesktop.props}
+              className="hero-bg"
+              fetchPriority="high"
+              loading="eager"
+            />
+          </picture>
           <HeroTransition
             images={data.hero.transitions}
             tabletImages={[
