@@ -157,6 +157,9 @@ export default function Home() {
             alt=""
             fill
             sizes="100vw"
+            /* AVIF membuat tekstur foto ini pecah di layar non-desktop,
+               jadi pakai file WebP aslinya. */
+            unoptimized
           />
           <h2>
             {data.unique.title.split(" ").map((word) => (
