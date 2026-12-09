@@ -716,6 +716,9 @@ section[id] {
   grid-template-columns: repeat(4, 1fr);
   align-items: start;
   gap: 52px;
+  /* Ruang di atas baris foto dipakai caption gambar 2 dan 4, seperti
+     referensi: keempat foto tetap sejajar dalam satu baris. */
+  padding-top: 34px;
   width: min(var(--container), calc(100% - 96px));
   margin: 0 auto;
 }
@@ -732,6 +735,8 @@ section[id] {
   position: relative;
   aspect-ratio: 285 / 400;
   overflow: hidden;
+  /* Sudut membulat seperti referensi galeri. */
+  border-radius: clamp(16px, 2vw, 30px);
   background: #e5c9a1;
 }
 
@@ -744,6 +749,20 @@ section[id] {
   font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
+}
+
+/* Caption di atas foto: keluar dari alur sehingga gambar 2 dan 4 tetap
+   sejajar dengan gambar 1 dan 3, seperti pada referensi. */
+.gallery-item.is-caption-top {
+  position: relative;
+}
+
+.gallery-item.is-caption-top figcaption {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  padding: 0 0 14px;
 }
 
 
@@ -1602,6 +1621,8 @@ footer::before {
     width: 100%;
     aspect-ratio: 285 / 400;
     overflow: hidden;
+    /* Sudut membulat seperti referensi galeri. */
+    border-radius: clamp(16px, 5vw, 26px);
     background: #e5c9a1;
   }
 

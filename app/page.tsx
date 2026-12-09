@@ -260,26 +260,36 @@ export default function Home() {
           </div>
 
           <div className="gallery-grid">
-            {data.gallery.items.map((item, index) => (
-              <figure className="gallery-item" key={item.caption}>
-                <div
-                  className="gallery-image"
-                  style={{
-                    transform: `rotate(${
-                      GALLERY_ROTATIONS[index % GALLERY_ROTATIONS.length]
-                    }deg)`
-                  }}
+            {data.gallery.items.map((item, index) => {
+              /* Caption gambar 2 dan 4 diletakkan di atas foto, sedangkan
+                 gambar 1 dan 3 tetap di bawah seperti sebelumnya. */
+              const captionAbove = index % 2 === 1;
+
+              return (
+                <figure
+                  className={`gallery-item${captionAbove ? " is-caption-top" : ""}`}
+                  key={item.caption}
                 >
-                  <Image
-                    src={item.image}
-                    alt={`Galeri apam gula hangus: ${item.caption}`}
-                    fill
-                    sizes="(max-width: 600px) 45vw, (max-width: 1200px) 22vw, 285px"
-                  />
-                </div>
-                <figcaption>{item.caption}</figcaption>
-              </figure>
-            ))}
+                  {captionAbove && <figcaption>{item.caption}</figcaption>}
+                  <div
+                    className="gallery-image"
+                    style={{
+                      transform: `rotate(${
+                        GALLERY_ROTATIONS[index % GALLERY_ROTATIONS.length]
+                      }deg)`
+                    }}
+                  >
+                    <Image
+                      src={item.image}
+                      alt={`Galeri apam gula hangus: ${item.caption}`}
+                      fill
+                      sizes="(max-width: 600px) 45vw, (max-width: 1200px) 22vw, 285px"
+                    />
+                  </div>
+                  {!captionAbove && <figcaption>{item.caption}</figcaption>}
+                </figure>
+              );
+            })}
           </div>
 
           <GalleryCarousel items={data.gallery.items} />
