@@ -179,7 +179,11 @@ export default function Home() {
                   src={item.image}
                   alt=""
                   fill
-                  sizes="(max-width: 900px) 340px, 380px"
+                  /* Kartu di layar kecil justru lebih besar (maks 520px) daripada
+                     di desktop (346px), jadi sizes harus mengikuti kenyataan:
+                     92vw untuk ponsel, 520px untuk tablet, 346px untuk desktop. */
+                  sizes="(max-width: 565px) 92vw, (max-width: 900px) 520px, 346px"
+                  quality={90}
                 />
                 <h3 className="sr-only">{item.title}</h3>
                 <p className="sr-only">{item.description}</p>

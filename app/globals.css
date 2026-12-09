@@ -367,7 +367,8 @@ section[id] {
 .unique-card {
   position: relative;
   z-index: 1;
-  aspect-ratio: 413 / 426;
+  /* Mengikuti artwork terbaru cloud1-3 (992 x 1023). */
+  aspect-ratio: 992 / 1023;
   filter: drop-shadow(0 20px 30px rgba(40, 20, 8, 0.22));
   transform: rotate(var(--card-rotation));
 }
@@ -885,22 +886,112 @@ section[id] {
   min-height: 0;
   padding: 0;
   border: 0;
+  /* Kartu kini memakai artwork testi1-5 (960x1026) yang sudah memuat
+     bingkai, teks, dan latar. Teks HTML tetap ada untuk pembaca layar. */
+  overflow: hidden;
+  background: none;
 }
 
-.testimonial-card:nth-child(3n + 1) {
-  transform: rotate(-2.5deg);
+.testimonial-card-image {
+  object-fit: cover;
 }
 
-.testimonial-card:nth-child(3n + 2) {
-  transform: rotate(1.6deg) translateY(8px);
+/* Isi kartu diputar balik sedikit supaya kemiringan nama dan kutipannya
+   sama dengan teks pada testi1-testi5 (lebih datar dari bingkai kartu). */
+.testimonial-card:nth-child(5n + 1) .testimonial-card-inner {
+  transform: rotate(0.2deg);
 }
 
-.testimonial-card:nth-child(3n) {
-  transform: rotate(-1.2deg) translateY(-6px);
+.testimonial-card:nth-child(5n + 2) .testimonial-card-inner {
+  transform: rotate(-4.7deg);
 }
 
-.testimonial-card img {
-  object-fit: contain;
+.testimonial-card:nth-child(5n + 3) .testimonial-card-inner {
+  transform: rotate(2.5deg);
+}
+
+.testimonial-card:nth-child(5n + 4) .testimonial-card-inner {
+  transform: rotate(-4.6deg);
+}
+
+.testimonial-card:nth-child(5n + 5) .testimonial-card-inner {
+  transform: rotate(2.6deg);
+}
+
+.testimonial-card-inner {
+  position: absolute;
+  inset: 0;
+  transform-origin: center;
+}
+
+.testimonial-card-head {
+  position: absolute;
+  /* Diukur dari testi1.webp (kartu 364x389, sudah dilepas dari kemiringan). */
+  top: 12.3%;
+  right: 5%;
+  left: 9.9%;
+  display: flex;
+  align-items: center;
+  gap: 3.3cqw;
+  min-width: 0;
+}
+
+.testimonial-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 9.3cqw;
+  height: 9.3cqw;
+  border-radius: 50%;
+  background: #c38b4e;
+  color: #fff;
+  font-size: 4cqw;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.testimonial-meta {
+  min-width: 0;
+  margin: 0;
+  line-height: 1.25;
+}
+
+.testimonial-name {
+  display: block;
+  overflow: hidden;
+  color: var(--espresso);
+  font-size: 4.4cqw;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.testimonial-location {
+  display: block;
+  overflow: hidden;
+  color: rgba(74, 40, 16, 0.55);
+  font-size: 2.9cqw;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.testimonial-quote {
+  position: absolute;
+  /* Gelembung digambar manual (tanpa template-testi2 yang diregangkan):
+     bentuknya mengikuti bbox gelembung pada testi1.webp, yaitu mulai 26,7%
+     dari atas kartu, lebar 75,3%, dan tingginya mengikuti isi kutipan. */
+  top: 26.7%;
+  left: 13.2%;
+  width: 75.3%;
+  margin: 0;
+  padding: 3.6cqw 5.5cqw 2.6cqw;
+  color: var(--espresso);
+  font-size: 3.05cqw;
+  line-height: 1.6;
+  background: #dbfdd6;
+  /* Ujung gelembung hampir setengah lingkaran dan sedikit tidak simetris,
+     mengikuti bentuk gelembung pada testi1-testi5. */
+  border-radius: 15% 17% 15% 16% / 46% 50% 48% 44%;
 }
 
 .avatar {

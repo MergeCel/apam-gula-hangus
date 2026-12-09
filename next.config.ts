@@ -16,7 +16,10 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 31536000,
     // Batasi varian ukuran agar kuota transformasi gambar tidak membengkak.
     deviceSizes: [420, 640, 828, 1080, 1200, 1920],
-    imageSizes: [64, 96, 128, 192, 256, 320, 384]
+    imageSizes: [64, 96, 128, 192, 256, 320, 384],
+    // Beberapa gambar (hero, galeri) memakai quality 70; daftarkan agar Next.js
+    // tidak memperingatkan dan transformasinya tidak ditolak.
+    qualities: [70, 75, 90]
   },
   async headers() {
     return [

@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useState, type CSSProperties } from "react";
+import Image from "next/image";
 import { LineIcon } from "./Icons";
 
 type Testimonial = {
@@ -105,11 +105,30 @@ export default function TestimonialCarousel({
               }
             >
               <Image
+                className="testimonial-card-image"
                 src={item.image}
-                alt={`Testimoni ${item.name}`}
+                alt=""
                 fill
-                sizes="(max-width: 900px) 90vw, 360px"
+                sizes="(max-width: 900px) 312px, 415px"
+                quality={90}
               />
+              <div className="testimonial-card-inner sr-only">
+                <div className="testimonial-card-head">
+                  {/* Avatar memakai inisial nama, seperti kartu testi1-testi5. */}
+                  <span className="testimonial-avatar" aria-hidden="true">
+                    {item.name.trim().charAt(0).toUpperCase()}
+                  </span>
+                  <p className="testimonial-meta">
+                    <span className="testimonial-name">{item.name}</span>
+                    <span className="testimonial-location">
+                      {item.location}
+                    </span>
+                  </p>
+                </div>
+                <blockquote className="testimonial-quote">
+                  {item.quote}
+                </blockquote>
+              </div>
             </article>
           ))}
         </div>

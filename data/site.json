@@ -35,21 +35,21 @@
         "icon": "aroma",
         "title": "Aroma karamel khas",
         "description": "Gula yang dimasak perlahan hingga kecokelatan menghasilkan wangi karamel panggang yang langsung menggugah selera sejak kotak dibuka.",
-        "image": "/images/cloud 1.png",
+        "image": "/images/cloud1.webp",
         "rotation": "4deg"
       },
       {
         "icon": "tekstur",
         "title": "Tekstur lembut dan manis",
         "description": "Memiliki tekstur lembut dan berpori halus, dengan rasa manis karamel yang pas, dapat menjadi teman kopi dan tehmu.",
-        "image": "/images/cloud 2.png",
+        "image": "/images/cloud3.webp",
         "rotation": "-4.5deg"
       },
       {
         "icon": "inspirasi",
         "title": "Terinspirasi dari Brunei",
         "description": "Mengadaptasi resep rumahan khas Brunei Darussalam untuk menghadirkan cita rasa autentik dalam setiap gigitan.",
-        "image": "/images/cloud 3.png",
+        "image": "/images/cloud2.webp",
         "rotation": "-7deg"
       }
     ]
