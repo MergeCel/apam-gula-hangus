@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   CHATBOT_TOPICS,
+  QUOTA_EXHAUSTED_REPLY,
   REFUSAL_INJECTION,
   composeFlexibleReply,
   getLocalReply,
@@ -37,6 +38,17 @@ function wait(ms: number) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
 }
 
+// Kode error dari /api/chat (mis. "quota_exhausted" saat token Gemini habis)
+// dibawa apa adanya supaya UI bisa memilih pesan yang sesuai.
+class ChatApiError extends Error {
+  code: string;
+
+  constructor(code: string) {
+    super(code);
+    this.code = code;
+  }
+}
+
 async function streamGemini(
   question: string,
   onChunk: (text: string) => void,
@@ -50,7 +62,14 @@ async function streamGemini(
   });
 
   if (!response.ok || !response.body) {
-    throw new Error("Gemini request failed");
+    let code = "gemini_failed";
+    try {
+      const payload = (await response.json()) as { error?: string };
+      if (typeof payload?.error === "string") code = payload.error;
+    } catch {
+      // Respons error tanpa JSON valid: pakai kode umum.
+    }
+    throw new ChatApiError(code);
   }
 
   const reader = response.body.getReader();
@@ -219,10 +238,24 @@ export default function Chatbot() {
       } else {
         reveal();
       }
-    } catch {
+    } catch (error) {
       window.clearTimeout(timer);
+      if (error instanceof DOMException && error.name === "AbortError") return;
+
       const remaining = THINKING_DELAY - (performance.now() - startedAt);
       if (remaining > 0) await wait(remaining);
+
+      // Token/kuota Gemini habis: tampilkan pesan ramah + link kontak,
+      // bukan jawaban cadangan biasa yang terkesan Pampam masih bisa menjawab.
+      if (
+        error instanceof ChatApiError &&
+        (error.code === "quota_exhausted" || error.code === "missing_api_key")
+      ) {
+        if (botId === null) addBotMessage(QUOTA_EXHAUSTED_REPLY);
+        else updateBotMessage(botId, QUOTA_EXHAUSTED_REPLY);
+        return;
+      }
+
       const fallback = composeFlexibleReply(question, hits);
       if (botId === null) addBotMessage(fallback);
       else updateBotMessage(botId, fallback);

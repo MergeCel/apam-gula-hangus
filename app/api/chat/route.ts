@@ -42,6 +42,7 @@ function clientIp(request: Request) {
 const SYSTEM_INSTRUCTION = `Kamu adalah Pampam, asisten resmi Apam Gula Hangus.
 Jawab pertanyaan pengguna dengan gaya percakapan yang hangat dan luwes, tetap hanya berdasarkan KONTEKS yang diberikan.
 Aturan:
+- Jika pengguna bertanya siapa kamu atau siapa Pampam, perkenalkan diri sebagai Pampam, asisten chatbot resmi Apam Gula Hangus (bukan manusia), lalu sebutkan singkat hal yang bisa kamu bantu.
 - Kamu boleh menyusun kalimat sendiri, memberi penjelasan tambahan yang wajar, dan menghubungkan fakta dari konteks agar jawaban terasa natural.
 - Jangan mengarang harga, isi kotak, jadwal, alamat, nomor kontak, sertifikasi, bahan, atau ketersediaan yang tidak ada di konteks.
 - Jika pertanyaan sedikit melenceng tetapi masih berkaitan dengan produk, pesanan, pengiriman, penyimpanan, atau layanan, jawab dengan ramah memakai fakta yang relevan dan penalaran wajar. Jangan melebar ke topik di luar Apam Gula Hangus.
@@ -167,14 +168,17 @@ export async function POST(request: Request) {
 
     let upstream: Response | null = null;
     let lastStatus = 0;
+    let quotaExhausted = false;
 
     for (const name of models) {
       let attempt = await callModel(name);
+      if (attempt.status === 429) quotaExhausted = true;
 
       // Coba ulang sekali untuk model yang sedang sibuk.
       if ([429, 500, 502, 503, 504].includes(attempt.status)) {
         await delay(700);
         attempt = await callModel(name);
+        if (attempt.status === 429) quotaExhausted = true;
       }
 
       if (attempt.ok && attempt.body) {
@@ -190,6 +194,11 @@ export async function POST(request: Request) {
     }
 
     if (!upstream || !upstream.ok || !upstream.body) {
+      // Gemini menolak semua model dengan 429 = kuota/token habis. Kirim kode
+      // khusus supaya chatbot bisa menampilkan pesan ramah + link kontak.
+      if (quotaExhausted) {
+        return json(429, { error: "quota_exhausted" });
+      }
       return json(502, {
         error: "gemini_failed",
         status: lastStatus || 502

@@ -52,6 +52,24 @@ const MENU_LINKS: ChatLink[] = [
   ...(whatsapp ? [{ label: "WhatsApp", href: whatsapp.href }] : [])
 ];
 
+// Link pendek kontak (wa.me / instagram.com) yang dipakai jawaban kontak dan
+// juga pesan cadangan saat kuota AI habis. Parameter pelacakan (?utm_...) dan
+// awalan "www." dibuang supaya tautannya pendek dan rapi.
+function shortLink(href: string) {
+  try {
+    const url = new URL(href);
+    return `${url.origin.replace("://www.", "://")}${url.pathname}`;
+  } catch {
+    return href;
+  }
+}
+
+const CONTACT_LINKS: ChatLink[] = [
+  ...(whatsapp ? [{ label: "WhatsApp", href: shortLink(whatsapp.href) }] : []),
+  ...(instagram ? [{ label: "Instagram", href: shortLink(instagram.href) }] : []),
+  ...(tiktok ? [{ label: "TikTok", href: shortLink(tiktok.href) }] : [])
+];
+
 const contactText = [
   `WhatsApp ${data.footer.contact.whatsappLabel}`,
   "Instagram @apamgula.hangus",
@@ -59,6 +77,23 @@ const contactText = [
 ].join("; ");
 
 const staticDocs: KnowledgeDoc[] = [
+  {
+    id: "tentang-pampam",
+    source: "Tentang Pampam",
+    text: "Pampam adalah asisten chatbot resmi di situs Apam Gula Hangus. Pampam bukan manusia, melainkan asisten virtual yang membantu pengunjung soal varian dan harga apam, isi kotak, cara pesan, pengiriman, penyimpanan, jam buka, halal, kontak, dan lokasi. Jika perlu bantuan langsung dari tim, Pampam mengarahkan ke WhatsApp.",
+    keywords: [
+      "pampam",
+      "asisten",
+      "chatbot",
+      "bot",
+      "robot",
+      "virtual",
+      "kenalan",
+      "perkenalan",
+      "identitas",
+      "diri"
+    ]
+  },
   {
     id: "profil",
     source: "Profil Apam Gula Hangus",
@@ -448,7 +483,9 @@ const SUPPORTED_QUESTION_PATTERNS = [
   /\b(kontak|whatsapp|wa|instagram|ig|tiktok|telepon|nomor|hubungi|dm|chat)\b/,
   /\b(bayar|pembayaran|transfer|qris|cod|tunai|rekening|dp)\b/,
   /\b(fresh|segar|baru|produksi|dibuat|kualitas|promo|diskon|stok|tersedia)\b/,
-  /\b(brunei|karamel|gula hangus|tradisional|rumahan)\b/
+  /\b(brunei|karamel|gula hangus|tradisional|rumahan)\b/,
+  // Pertanyaan tentang identitas asisten (bukan tentang produk).
+  /\b(pampam|chatbot|asisten|bot|robot|virtual|siapa kamu|kamu siapa|kamu manusia|kamu ai)\b/
 ];
 
 export function isSupportedQuestion(text: string) {
@@ -514,6 +551,17 @@ function linkToWhatsapp(label = "Buka WhatsApp"): ChatLink | undefined {
 }
 
 /**
+ * Jawaban cadangan saat kuota/token AI habis (Gemini menolak dengan 429).
+ * Memakai link kontak yang sama dengan jawaban "kontak" supaya pengunjung
+ * tetap bisa menghubungi tim lewat WhatsApp atau media sosial.
+ */
+export const QUOTA_EXHAUSTED_REPLY: LocalReply = {
+  text: "Maaf, saat ini Pampam sedang tidak bisa menjawab hal tersebut. Jika pertanyaanmu butuh jawaban yang lebih jelas, boleh menghubungi media sosial atau WhatsApp kami.",
+  links: CONTACT_LINKS,
+  sources: ["Kontak"]
+};
+
+/**
  * Ambang skor retrieval untuk aturan lokal yang sifatnya umum (daftar menu,
  * harga, dan pemesanan). Pertanyaan dengan skor rendah tidak dijawab lokal
  * supaya tidak "menebak" topik; pertanyaan itu diteruskan ke Gemini.
@@ -523,6 +571,19 @@ export const LOCAL_REPLY_MIN_SCORE = 0.55;
 
 export function getLocalReply(question: string): LocalReply | null {
   const value = normalize(question);
+
+  // Pertanyaan tentang identitas dijawab langsung sebagai Pampam, tanpa AI.
+  if (
+    /(pampam|siapa kamu|kamu siapa|kamu itu siapa|kamu manusia|kamu ai|chatbot|nama kamu|perkenalan|kenalan)/.test(
+      value
+    )
+  ) {
+    return {
+      text: "Kenalin, aku Pampam — asisten chatbot resmi Apam Gula Hangus. Aku bukan manusia, tapi siap bantu jawab soal varian dan harga apam, isi kotak, cara pesan, pengiriman, penyimpanan, jam buka, halal, sampai lokasi. Kalau butuh dibantu langsung oleh tim, aku arahkan ke WhatsApp.",
+      links: MENU_LINKS,
+      sources: ["Tentang Pampam"]
+    };
+  }
 
   const hits = retrieveKnowledge(question);
   const topScore = hits.length > 0 ? hits[0].score : 0;
@@ -600,11 +661,7 @@ export function getLocalReply(question: string): LocalReply | null {
   if (/(kontak|whatsapp|\bwa\b|instagram|\big\b|tiktok|telepon|nomor|hubungi|dm)/.test(value)) {
     return {
       text: `Kontak Apam Gula Hangus:\n- WhatsApp: ${data.footer.contact.whatsappLabel}\n- Instagram: @apamgula.hangus\n- TikTok: @apamgula.hangus`,
-      links: [
-        ...(whatsapp ? [{ label: "WhatsApp", href: whatsapp.href }] : []),
-        ...(instagram ? [{ label: "Instagram", href: instagram.href }] : []),
-        ...(tiktok ? [{ label: "TikTok", href: tiktok.href }] : [])
-      ],
+      links: CONTACT_LINKS,
       sources: ["Kontak"]
     };
   }
